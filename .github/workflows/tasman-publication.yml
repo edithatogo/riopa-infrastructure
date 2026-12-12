@@ -51,7 +51,7 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.14"
-          version: "0.11.16"
+          version: "0.13.15"
       - name: Install locked spatial and preservation environment
         run: uv sync --extra spatial --extra preservation --frozen
       - name: Publish licensed packet and verify anonymous clean rebuilds

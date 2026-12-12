@@ -33,7 +33,7 @@ jobs:
         with:
           enable-cache: true
           python-version: "3.14"
-          version: "0.11.16"
+          version: "0.13.15"
       - name: Install locked environment
         run: uv sync --extra dev --extra spatial --extra preservation --frozen
       - name: Run engineering quality harness
@@ -69,7 +69,7 @@ jobs:
         with:
           enable-cache: true
           python-version: ${{ matrix.python-version }}
-          version: "0.11.16"
+          version: "0.13.15"
       - name: Install independent Node conformance runtime
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
