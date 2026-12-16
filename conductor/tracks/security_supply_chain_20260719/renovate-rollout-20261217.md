@@ -12,7 +12,7 @@ The bot-authored [dashboard #751](https://github.com/edithatogo/riopa-infrastruc
 was inspected on 17 December 2026 (Australia/Brisbane). Its provider timestamp
 was `2026-12-16T21:42:04Z`. There were no reported configuration or lookup errors.
 It detects four managers: `cargo`, `git-submodules`, `github-actions` and `pep621`.
-The 15 listed manifest paths include all 12 live workflows, the Cargo manifest,
+The 16 listed manifest paths include all 12 live workflows, the Cargo manifest,
 the root Python manifest and submodules, plus a historical workflow snapshot.
 File inclusion alone does not prove that every dependency within it is updated.
 
@@ -37,10 +37,13 @@ The subsequent provider dashboard already observes those references.
 Pending Renovate [#770](https://github.com/edithatogo/riopa-infrastructure/pull/770)
 proposes Python 3.15 despite this repository's Python 3.14 contract and modifies
 a digest-bound historical release snapshot. Neither change is suitable for
-automatic receipt. The new package rules constrain `requires-python` to
-`>=3.14,<3.15` and disable updates inside `conductor/release-evidence/artifacts/`.
-The scoped rule preserves the preset's inherited ignore paths and leaves live
-workflow updates enabled. The dashboard object introduced by native config
+automatic receipt. The runtime package rule constrains `requires-python` to `>=3.14,<3.15`.
+A single negative `includePaths` pattern excludes
+`conductor/release-evidence/artifacts/` before extraction while preserving the
+preset's inherited ignore paths and leaving live workflow updates enabled.
+A normal disabled package rule is insufficient: forced vulnerability updates
+can override it. The extraction boundary applies before that security-update
+processing; security alerts remain enabled for the live dependency surface. The dashboard object introduced by native config
 migration [#802](https://github.com/edithatogo/riopa-infrastructure/pull/802)
 is retained.
 

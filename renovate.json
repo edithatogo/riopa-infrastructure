@@ -18,13 +18,6 @@
       "groupName": "routine dependency updates"
     },
     {
-      "description": "Preserve digest-bound historical release evidence",
-      "matchFileNames": [
-        "conductor/release-evidence/artifacts/**"
-      ],
-      "enabled": false
-    },
-    {
       "description": "Keep runtime proposals within the qualified Python 3.14 series",
       "matchManagers": [
         "pep621"
@@ -38,5 +31,8 @@
   "lockFileMaintenance": {
     "enabled": true,
     "automerge": false
-  }
+  },
+  "includePaths": [
+    "!conductor/release-evidence/artifacts/**"
+  ]
 }
