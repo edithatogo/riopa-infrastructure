@@ -14,6 +14,11 @@
 
 ## Evidence register
 
+[17 December Renovate migration prerequisites](renovate-rollout-20261217.md)
+record current provider evidence, runtime and historical-snapshot guards,
+and the remaining ordered-retirement checks. This bounded dependency-maintenance
+increment does not promote the security track.
+
 | Evidence ID | Acceptance criterion or gate | Artifact, persistent identifier or URL | Review state |
 |---|---|---|---|
 | `WP-002-dns-pinning-20260731` | Source-spoofing and server-side request-forgery controls | `src/riopa_provenance/capture.py`, `tests/test_capture.py` | Public-address validation, connection pinning, Host preservation and TLS SNI preservation tested |

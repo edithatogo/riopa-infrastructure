@@ -52,3 +52,4 @@
 - [x] R.16 Validate non-empty string keyid and sig fields for decoded DSSE signature entries (review fix; 2026-08-29).
 - [x] R.17 Apply symmetric strict statement-field validation in DSSE builders and decoders (review fix; 2026-08-29).
 - [x] R.18 Allow keyless empty DSSE key identifiers while requiring strictly base64-encoded signature bytes (review fix; 2026-08-29).
+- [ ] R.19 Qualify Renovate runtime/history guards and routine lockfile maintenance, then retire Dependabot only after successful replacement coverage. [Current bounded evidence](renovate-rollout-20261217.md); account scope and security-track maturity remain separate gates.
