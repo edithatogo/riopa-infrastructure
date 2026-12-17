@@ -145,3 +145,37 @@ evidence, expected hashes and all CI thresholds remain unchanged. These focused
 receipts do not substitute for whole-candidate quality, branch-aware coverage,
 reproducibility and the fresh native gates recorded on PR #816. Dependabot and
 the security track's remaining R.19 and programme gates are retained.
+
+## Ordered retirement follow-up
+
+PR #816 was received at `02743d84d9a0db39541cc43d86f3e5ab45c6765d` after all
+six native contexts passed on `8c3fa898e6e11ffe3301effa7b5d84aafa7e0a76`.
+Its 2,015 Python tests, 90.70% branch-aware coverage, unchanged WP-007 byte and
+semantic reproduction, six Rust tests and packaging/SBOM checks establish real
+operation of the routine Python lock lane. The receiving tree is identical to
+the reviewed candidate. The [receiving receipt](https://api.github.com/repos/edithatogo/repository-standards/git/blobs/0633b161ecf64931286a790ae7acbe2193e9c8a5)
+retains the earlier failed local run and the later exact-head native successes.
+
+The subsequent hosted dashboard #751, updated `2026-12-17T01:45:52Z`, reports no
+configuration or lookup warning blocks. It detects all 25 current Python
+requirement occurrences plus the Python 3.14 range, including the retained
+PyArrow 23.0.1 and pyproj 3.7.2 pins. It also detects all 50 automatic immutable
+action references across the 12 live workflows. The centrally managed privacy
+action described above remains the explicit manual qualification exception.
+Cargo and submodule detection provide additional coverage. The frozen historical
+release-evidence exclusion and all current update-review controls are unchanged.
+
+The fresh complete open-PR inventory contains no Dependabot PR. The earlier
+captured inventory also has none after the individually qualified receipt of
+PR #813 at `94341ffb505d78151026ba8ae6c693d294d14971`. No PR is bulk-closed or
+discarded by this change. Open Renovate proposals #770, #778 and #812 retain
+their independent dependency/native qualification requirements, including the
+existing serializer and reproducibility boundaries.
+
+This follow-up removes only the old weekly GitHub Actions and pip updater
+configuration, after replacement coverage and actual lock operation are proved.
+Fresh native acceptance and receiving-tree verification still apply to this
+retirement candidate. It does not change security-alert settings, the privacy
+action, dependency pins, scientific evidence or any programme/release gate.
+The account-wide issue and the security track remain separate from this bounded
+updater retirement.
