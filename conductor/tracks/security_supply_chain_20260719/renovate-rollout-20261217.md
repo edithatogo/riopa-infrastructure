@@ -117,3 +117,31 @@ remains with the fresh hosted jobs.
 This is a repair candidate until fresh exact-head native quality,
 reproducibility, coverage, privacy and dependency checks pass. No updater
 retirement or security-track promotion is implied.
+
+## Locked typing qualification follow-up
+
+The preserved-history refresh `26f68aaca9e1efc839826d04f30138aaec500805`
+passed its hosted Python 3.14 tests and deterministic reproduction steps, but
+[native quality](https://github.com/edithatogo/riopa-infrastructure/actions/runs/49940333659/job/153926411663)
+failed two typing checks. MyPy 2.5.0 with types-PyYAML 6.0.12.20261216 no longer
+needs the resolver-registration suppression. DuckDB 2.0.1 also annotates the
+Arrow reader as optional, so iterating it without checking for `None` fails
+strict typing. A fresh Python 3.14.11 environment installed from the complete
+frozen lock reproduced exactly those two errors and passed the 30 existing LINZ
+and YAML tests before source edits.
+
+The repair removes only the obsolete suppression and raises `LinzStateError`
+when a query returns no Arrow reader. It preserves the query, row ordering,
+canonical encoding, digest calculation and normal connection cleanup. The new
+failure-injection test exercises the public digest function against a synthetic
+database, requires the controlled error and verifies that the connection closes.
+It first failed with the original `NoneType` iteration error; after the repair,
+all 31 LINZ/YAML tests and strict MyPy across 62 source files pass. Focused Ruff
+lint and formatting also pass with the locked Ruff 0.17.7.
+
+There is no accepted data, schema or serialization-format change and no data
+migration. The PyArrow 23.0.1 and pyproj 3.7.2 pins, dependency lock, immutable
+evidence, expected hashes and all CI thresholds remain unchanged. These focused
+receipts do not substitute for whole-candidate quality, branch-aware coverage,
+reproducibility and the fresh native gates recorded on PR #816. Dependabot and
+the security track's remaining R.19 and programme gates are retained.
