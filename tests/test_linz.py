@@ -391,6 +391,31 @@ def test_changeset_application_rejects_missing_files_and_columns(tmp_path: Path)
         _apply(target, tmp_path / "incomplete.parquet", tmp_path / "r.json")
 
 
+def test_semantic_digest_rejects_missing_arrow_reader(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = _database(tmp_path / "target.duckdb", [(1, "one")])
+    connection = duckdb.connect(str(target), read_only=True)
+    closed: list[bool] = []
+
+    def execute(query: str) -> Any:
+        result = connection.execute(query)
+        if query.startswith("SELECT "):
+            return SimpleNamespace(to_arrow_reader=lambda _batch_size: None)
+        return result
+
+    def close() -> None:
+        connection.close()
+        closed.append(True)
+
+    proxy = SimpleNamespace(execute=execute, close=close)
+    monkeypatch.setattr(duckdb, "connect", lambda *args, **kwargs: proxy)
+
+    with pytest.raises(LinzStateError, match="no Arrow reader"):
+        semantic_table_digest(target, primary_key="id")
+    assert closed == [True]
+
+
 def test_semantic_digest_rejects_missing_table_and_primary_key(tmp_path: Path) -> None:
     target = _database(tmp_path / "target.duckdb", [(1, "one")])
     with pytest.raises(LinzStateError, match="target table does not exist"):

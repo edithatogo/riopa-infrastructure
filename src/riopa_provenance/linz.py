@@ -447,6 +447,8 @@ def _semantic_digest_connection(
     hasher.update(canonical_json_bytes({"columns": columns, "primary_key": primary_key}))
     count = 0
     reader = connection.execute(query).to_arrow_reader(65_536)
+    if reader is None:
+        raise LinzStateError("target table query returned no Arrow reader")
     for batch in reader:
         data = batch.to_pydict()
         for offset in range(batch.num_rows):

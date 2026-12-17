@@ -33,7 +33,7 @@ for first_character, resolvers in list(YAML12SafeLoader.yaml_implicit_resolvers.
         if tag not in {"tag:yaml.org,2002:bool", "tag:yaml.org,2002:timestamp"}
     ]
 
-YAML12SafeLoader.add_implicit_resolver(  # type: ignore[no-untyped-call]
+YAML12SafeLoader.add_implicit_resolver(
     "tag:yaml.org,2002:bool",
     re.compile(r"^(?:true|false)$", re.IGNORECASE),
     list("tTfF"),
