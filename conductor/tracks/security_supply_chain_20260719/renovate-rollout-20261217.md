@@ -77,3 +77,43 @@ repository-standards #2. This record does not establish those account settings o
 promote the security track. A reviewed revert of this increment restores its
 configuration; historical evidence and previously received dependency updates
 remain intact.
+
+## Routine Python lock qualification follow-up
+
+The new manual routine-lock lane produced [PR #816](https://github.com/edithatogo/riopa-infrastructure/pull/816).
+Its initial candidate `6e456d389ce8bb1852f3282e7783a2c5daaab3d5` resolved newer
+versions within the existing manifest ranges. Hosted Python 3.14 qualification
+reported 2,014 passes, one skip and 90.70% branch-aware coverage, but the job
+failed its subsequent WP-007 byte-reproducibility check. Quality qualification
+also failed when Ruff 0.17.7 required different formatting of the Python example
+in `docs/tasman-verified-query-examples-20260831.md`.
+
+The preserved WP-007 Parquet footer identifies `parquet-cpp-arrow version 23.0.1`.
+The candidate lock selected PyArrow 26.0.1. The spatial dependencies now pin the
+already qualified writer at 23.0.1 and CRS serializer at pyproj 3.7.2 so routine
+lock refresh cannot silently replace the byte-producing implementation. A
+focused replay with the newer spatial dependencies and only PyArrow retained
+still failed: the data rows were equal, but pyproj 3.8.0 added `remarks` and
+`type` to the embedded base-CRS metadata. That altered both GeoParquet metadata
+and its file hash. Renovate can still propose direct pin updates; they require
+separate qualification of the new evidence profile before reception. The
+immutable evidence, expected hashes and existing reproducibility gate are
+retained.
+
+The documentation example is formatted by the exact newly resolved Ruff 0.17.7;
+its Python syntax tree is identical before and after. All 776 current files pass
+the same formatter check, Ruff lint passes and the tracked-secret scan passes.
+The dependency lock retains the exact qualified PyArrow 23.0.1 and pyproj 3.7.2
+package entries from received source, including their artifact hashes; other
+non-project package records are unchanged. The workflow's uv 0.11.16 checks
+the complete 127-package lock offline, retaining Python 3.14. The initial
+unrestricted online resolver attempt exited 137 and is not recorded as a
+completed regeneration. A focused runtime replay with DuckDB 2.0.1, NumPy
+2.5.5 and Shapely 2.2.0 plus the retained PyArrow 23.0.1 and pyproj 3.7.2 passes
+the unchanged WP-007 byte/semantic verifier. All 13 existing spatial and WCC
+evidence tests pass in that focused runtime. Other packages in this local
+focused environment retain the prior qualified versions; full lock qualification
+remains with the fresh hosted jobs.
+This is a repair candidate until fresh exact-head native quality,
+reproducibility, coverage, privacy and dependency checks pass. No updater
+retirement or security-track promotion is implied.

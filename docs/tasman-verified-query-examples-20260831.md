@@ -44,9 +44,12 @@ def query_verified_projection(packet, accepted_files):
     parquet_ids = sorted(str(value) for value in table["_riopa_source_object_id"].to_pylist())
     with duckdb.connect(str(paths["features.duckdb"]), read_only=True) as connection:
         connection.execute("SET enable_external_access=false")
-        database_ids = [row[0] for row in connection.execute(
-            "SELECT CAST(_riopa_source_object_id AS VARCHAR) FROM features ORDER BY 1"
-        ).fetchall()]
+        database_ids = [
+            row[0]
+            for row in connection.execute(
+                "SELECT CAST(_riopa_source_object_id AS VARCHAR) FROM features ORDER BY 1"
+            ).fetchall()
+        ]
         geometry_count = connection.execute(
             "SELECT COUNT(*) FROM features WHERE geometry IS NOT NULL"
         ).fetchone()[0]
