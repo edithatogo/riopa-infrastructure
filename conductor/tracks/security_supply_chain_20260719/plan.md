@@ -53,3 +53,17 @@
 - [x] R.17 Apply symmetric strict statement-field validation in DSSE builders and decoders (review fix; 2026-08-29).
 - [x] R.18 Allow keyless empty DSSE key identifiers while requiring strictly base64-encoded signature bytes (review fix; 2026-08-29).
 - [ ] R.19 Qualify Renovate runtime/history guards and routine lockfile maintenance, then retire Dependabot only after successful replacement coverage. [Current bounded evidence](renovate-rollout-20261217.md); account scope and security-track maturity remain separate gates.
+
+## Codecov publication checkpoint (18 December 2026)
+
+The bounded issue #24 increment in `docs/codecov-publication-contract-20261218.json`
+adds an isolated tokenless publisher for the existing native Python measurement.
+Repository permissions, native commands, the 90% threshold and release-only OIDC
+policy remain unchanged. Source/schema tests and the existing public-tokenless
+account prerequisite are recorded. A source-only draft may obtain the pending
+protected hosted native/quality, processed-report and receiving-main provider
+evidence. The failed local full suite and bounded environment recovery are
+retained separately. Existing privacy/history failures and binary/gitlink
+coverage omissions remain explicit under 2.2 and C.3; no scanner result or
+applicable gate is waived. No task state, progress, maturity or release authority
+is promoted.
