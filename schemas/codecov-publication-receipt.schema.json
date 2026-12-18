@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.riopa.example/codecov-publication-receipt.schema.json",
+  "title": "RIOPA source-bound Codecov publication receipt v1",
+  "description": "Internal data-artifact receipt. Structural validity alone does not establish source, database, report, run or provider provenance; the producer and isolated verifier enforce those bindings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "measurement",
+    "source_sha",
+    "source_tree",
+    "run_id",
+    "run_attempt",
+    "coverage_version",
+    "configuration",
+    "lock",
+    "database_sha256",
+    "native_json_sha256",
+    "native_xml_sha256",
+    "report",
+    "totals",
+    "source_files"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "measurement": {
+      "const": "native_riopa_python_branch_coverage"
+    },
+    "source_sha": {
+      "$ref": "#/$defs/gitSha"
+    },
+    "source_tree": {
+      "$ref": "#/$defs/gitSha"
+    },
+    "run_id": {
+      "$ref": "#/$defs/positiveId"
+    },
+    "run_attempt": {
+      "$ref": "#/$defs/positiveId"
+    },
+    "coverage_version": {
+      "const": "7.18.0"
+    },
+    "configuration": {
+      "$ref": "#/$defs/blobBinding"
+    },
+    "lock": {
+      "$ref": "#/$defs/blobBinding"
+    },
+    "database_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "native_json_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "native_xml_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "file": {
+          "const": "coverage.xml"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 33554432
+        }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "files",
+        "num_statements",
+        "covered_lines",
+        "missing_lines",
+        "excluded_lines",
+        "num_branches",
+        "covered_branches",
+        "missing_branches"
+      ],
+      "properties": {
+        "files": {
+          "$ref": "#/$defs/counter"
+        },
+        "num_statements": {
+          "$ref": "#/$defs/counter"
+        },
+        "covered_lines": {
+          "$ref": "#/$defs/counter"
+        },
+        "missing_lines": {
+          "$ref": "#/$defs/counter"
+        },
+        "excluded_lines": {
+          "$ref": "#/$defs/counter"
+        },
+        "num_branches": {
+          "$ref": "#/$defs/counter"
+        },
+        "covered_branches": {
+          "$ref": "#/$defs/counter"
+        },
+        "missing_branches": {
+          "$ref": "#/$defs/counter"
+        }
+      }
+    },
+    "source_files": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "git_blob_sha",
+          "sha256",
+          "source_lines",
+          "executable_lines"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^src/riopa_provenance/(?:[A-Za-z_][A-Za-z0-9_]*/)*[A-Za-z_][A-Za-z0-9_]*\\.py$"
+          },
+          "git_blob_sha": {
+            "$ref": "#/$defs/gitSha"
+          },
+          "sha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "source_lines": {
+            "$ref": "#/$defs/counter"
+          },
+          "executable_lines": {
+            "$ref": "#/$defs/counter"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "gitSha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "positiveId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "counter": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9223372036854775807
+    },
+    "blobBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "git_blob_sha",
+        "sha256"
+      ],
+      "properties": {
+        "git_blob_sha": {
+          "$ref": "#/$defs/gitSha"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    }
+  }
+}

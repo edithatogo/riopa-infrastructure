@@ -1,0 +1,211 @@
+{
+  "schema_version": "1.0.0",
+  "evidence_id": "urn:riopa:evidence:codecov-tokenless-publication:2026-12-18",
+  "track": "security_supply_chain_20260719",
+  "issue": "https://github.com/edithatogo/riopa-infrastructure/issues/24",
+  "source_baseline": {
+    "commit": "d8ba714365b0c040002a6468633b8e2d6988c541",
+    "tree": "4adc2dc6802c63bc3a8fde71b6693149b6ffe40e"
+  },
+  "contract": {
+    "purpose": "Publish the existing native Python branch measurement through a source-bound data artifact.",
+    "receipt_schema": "schemas/codecov-publication-receipt.schema.json",
+    "schema_version": 1,
+    "example": "examples/codecov-publication-receipt.json",
+    "example_boundary": "The schema example is fictional, uses zero placeholder digests and is not a measurement, source binding, provider receipt or execution claim.",
+    "compatibility": "This is a new internal receipt. Version 1 admits exactly the declared fields; unknown versions and properties fail closed. Changes to the source scope, measurement tool or receipt contract require reviewed producer, verifier, schema and compatibility-test updates.",
+    "rights_impact": "The isolated publisher sends only source paths and numerical coverage. It has no repository checkout or source bodies, and it does not publish research data or release artifacts."
+  },
+  "authentication": {
+    "mode": "existing-public-tokenless",
+    "oidc": false,
+    "token": false,
+    "permissions": {
+      "contents": "read"
+    },
+    "account_setting_observation": "The existing public-repository upload authentication setting was read as Not required on 18 December 2026; it was not changed.",
+    "owner_observation_sha256": "5ad5f8121b23ba1e9f66f5ab4137074a49764ad5cbe20f92beace7d43134bd2a",
+    "official_contract": "https://docs.codecov.com/docs/codecov-tokens",
+    "normal_branch_identity": true,
+    "protected_release_policy": "Unchanged. No release environment, tag pretext, id-token grant, credential or additional write scope is used."
+  },
+  "measurement": {
+    "native_scope": "src/riopa_provenance",
+    "tracked_python_files_at_baseline": 62,
+    "native_command": "uv run pytest --cov=riopa_provenance --cov-branch --cov-report=term-missing --cov-report=xml:coverage-3.14.xml --cov-report=json:coverage-3.14.json --cov-fail-under=90",
+    "threshold_percent": 90,
+    "coverage_version": "7.18.0",
+    "dependency_lock": "uv.lock",
+    "inputs": [
+      ".coverage",
+      "coverage-3.14.json",
+      "coverage-3.14.xml"
+    ],
+    "binding": "The exporter checks the tested Git commit, full tracked Python inventory and raw Git blob bytes, configuration and lock, same-database statement/exclusion/branch analysis, native JSON counters and report digests before emitting an artifact.",
+    "semantics": "The existing 90% pytest-cov threshold combines statements and branch edges. Publication retains positive, missing and partially covered branch lines and all tracked Python files, including zero-executable files; provider line percentages and partial-line treatment are separate measurements.",
+    "exclusions": "Excluded virtual EOF tokens are accepted only when the pinned analyser reports the same token. Executable lines remain within physical source bounds.",
+    "unchanged_gates": [
+      "engineering quality harness",
+      "deterministic research objects",
+      "Node conformance parity",
+      "locked Rust conformance model",
+      "original native XML/JSON/conformance artifact"
+    ]
+  },
+  "publication": {
+    "workflow": ".github/workflows/validate.yml",
+    "producer": "scripts/prepare_codecov_report.py",
+    "tests": "tests/test_coverage_publication.py",
+    "report_format": "minimal path-and-numeric Cobertura XML",
+    "artifact_files": [
+      "coverage.xml",
+      "receipt.json"
+    ],
+    "artifact_selection": "Exact current-run artifact ID with digest-mismatch:error, source/tree/run/attempt bindings and both file digests from the successful producer.",
+    "verifier": "Inline standard-library Python in a job without checkout. It validates the exact two-file artifact, rejects unrelated XML attributes, elements, text, comments and processing instructions, and validates numerical/path structure without executing report contents, repository code or database inputs.",
+    "enumeration_root": "A separately created, empty directory; the explicit absolute report remains outside it.",
+    "action_commit": "303a32d7a59b442fa8d48b6a1cc6825c09c847a5",
+    "action_version": "7.1.1",
+    "cli_version": "v11.3.2",
+    "disable_search": true,
+    "disable_file_fixes": true,
+    "plugins": "noop",
+    "fail_ci_if_error": true,
+    "commit_identity": "The actual tested checkout SHA, including the actual GitHub merge revision on pull requests; it is not relabelled as the PR head.",
+    "branch_identity": "The ordinary unprefixed branch name.",
+    "event_scope": "Successful quality and native test jobs in edithatogo/riopa-infrastructure on main pushes or same-repository pull requests. Fork pull requests retain native tests, and fork repositories cannot publish to this destination."
+  },
+  "ownership": {
+    "existing_prs": [
+      {
+        "number": 801,
+        "scope": "StepSecurity additions to existing jobs"
+      },
+      {
+        "number": 770,
+        "scope": "Existing setup-uv version update"
+      }
+    ],
+    "preservation": "The existing job steps, dependency versions, action pins and native commands are retained; the coverage additions do not integrate or supersede either owner."
+  },
+  "local_validation": {
+    "focused_baseline": {
+      "result": "passed",
+      "tests": 7,
+      "scope": "existing security controls before editing"
+    },
+    "meaningful_red": [
+      {
+        "scope": "publisher absent",
+        "failures": 3,
+        "unchanged_native_control_passed": true
+      },
+      {
+        "scope": "unexpected XML payload and fork-repository destination",
+        "failures": 7
+      },
+      {
+        "scope": "exact schema integer bound and version-query connection closure on success and failure",
+        "failures": 3
+      }
+    ],
+    "focused_final_runtime_contract": {
+      "result": "passed",
+      "tests": 52,
+      "scope": "real database and explicit connection closure, exact schema integer bounds, literal isolated verifier, source/run/artifact tampering, path setup and existing security controls"
+    },
+    "quality_harness": {
+      "result": "passed",
+      "candidate_tree": "eaa7b2369e78f38b02540e2c981af935ff45dd92",
+      "scope": "before the later XML-syntax/repository-identity hardening; final exact-source review receipts are retained separately"
+    },
+    "strict_exporter_types": {
+      "result": "passed",
+      "command": "uv run mypy --strict scripts/prepare_codecov_report.py"
+    },
+    "full_native_python_attempt": {
+      "result": "failed",
+      "passed": 2032,
+      "failed": 17,
+      "skipped": 1,
+      "coverage_floor_reached": true,
+      "branch_aware_percent": 90.07,
+      "candidate_tree": "eaa7b2369e78f38b02540e2c981af935ff45dd92",
+      "initial_causes": [
+        "six tests lacked Rust executables",
+        "one immutable historical Git input required the existing trusted CA",
+        "ten fake-client tests could not construct httpx.Client with the inherited SOCKS proxy and locked environment lacking socksio"
+      ]
+    },
+    "bounded_environment_recovery": {
+      "result": "passed",
+      "tests": 11,
+      "scope": "the affected historical evidence and Rust/interoperability modules after verifying all six historical blobs and using the existing qualified Rust toolchain; no proxy setting or dependency changes"
+    },
+    "native_rust": {
+      "result": "passed",
+      "tests": 6,
+      "command": "cargo test --manifest-path rust/riopa-conformance/Cargo.toml --locked",
+      "cargo": "1.97.1",
+      "rustc": "1.97.1"
+    },
+    "native_node_parity": {
+      "result": "passed",
+      "cases": 7,
+      "node": "24.24.0"
+    },
+    "native_reproducibility": {
+      "result": "passed",
+      "command": "bash scripts/ci_reproducibility.sh",
+      "scope": "deterministic research objects and existing WP-007 byte/semantic reproduction"
+    },
+    "remaining_local_hold": "The ten inherited-proxy failures remain unresolved locally. The failed full run is retained; no local full-suite success or provider acceptance is claimed. Fresh supported hosted native execution remains required.",
+    "real_source_diagnostic": {
+      "tracked_python_files": 62,
+      "nonempty_files": 62,
+      "statements": 11016,
+      "positive_lines": 10181,
+      "branch_edges": 4850,
+      "covered_branch_edges": 4109,
+      "scope": "read-only normalization from the failed local suite verified every Git source and same-database line/branch state; this diagnostic is ineligible for publication"
+    },
+    "independent_review_fixes": {
+      "schema_counter_domain": "The schema now uses the exact 2**63-1 maximum already enforced by the producer and isolated verifier.",
+      "database_lifecycle": "The read-only version query explicitly closes its SQLite connection on both normal and exceptional exit. No admission predicate or native measurement changes.",
+      "regression_evidence": "All three final boundary cases fail against the predecessor and pass after the fixes. The initial observation wrapper also intercepted coverage.py connections; that failed attempt is retained, and the final wrapper observes only the exporter-owned connection.",
+      "scope": "The earlier full native failure, warnings and environmental recovery remain separate historical evidence; no new full native pass is claimed."
+    }
+  },
+  "known_preexisting_holds": {
+    "privacy_scan": {
+      "state": "incomplete",
+      "coverage_complete": false,
+      "selected_files": 1646,
+      "scanned_files": 1642,
+      "omitted_binary_files": 3,
+      "omitted_gitlinks": 1,
+      "blocking_findings": 0,
+      "meaning": "Zero blocking findings does not establish complete privacy coverage. Native inventory/extraction reviewed the three preserved representations; personal-data review and the pinned gitlink target scan remain incomplete."
+    },
+    "historical_secret_scan": {
+      "state": "exact contexts reviewed; default scanner still fails",
+      "findings": 11,
+      "rule": "generic-api-key",
+      "reviewed_track_identifiers": 9,
+      "reviewed_prose_phrases": 2,
+      "independent_disposition_sha256": "0ba249ef6f51856c77846187f004a01b89752beed2f63d64e808f8f627cd5b67",
+      "scanner_exit_code": 1,
+      "full_gate_pass": false,
+      "meaning": "The exact historical tuples were reproduced and classified without retaining candidate values. No scanner/profile/allowlist change or full-history clearance is claimed."
+    }
+  },
+  "acceptance_pending": [
+    "independent final source review",
+    "fresh protected PR native and quality execution",
+    "actual tokenless provider upload and nonempty processed report",
+    "genuine provider status or check on exact receiving main",
+    "unchanged protected checks and applicable privacy/governance requirements; existing incomplete/failed scans remain explicit"
+  ],
+  "maturity_boundary": "The track remains validating at M2. Existing blocking defects and M3-M6, operational, protected-release and accountable-authority gates remain unchanged.",
+  "draft_and_receiving_boundary": "A source-only draft may run the unchanged hosted gates under the standing issue authorization. CONTRIBUTING requires the local commands to be run; it does not ban a draft after documented local environmental failures. Protected merge checks and applicable privacy/governance requirements remain enforced. A draft, local review or failed/incomplete scanner is never represented as receiving-main, track-closeout or release acceptance."
+}
