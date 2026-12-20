@@ -51,6 +51,9 @@ def workflow_lint_errors(root: Path) -> list[str]:
             if not isinstance(raw_job, dict):
                 errors.append(f"{relative}: job {job_id!r} must be a mapping")
                 continue
+            uses = job.get("uses")
+            if isinstance(uses, str) and uses.strip():
+                continue
             timeout = job.get("timeout-minutes")
             if not isinstance(timeout, int) or not 1 <= timeout <= 60:
                 errors.append(f"{relative}: job {job_id!r} needs timeout-minutes between 1 and 60")
