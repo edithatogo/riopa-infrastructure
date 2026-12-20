@@ -17,7 +17,11 @@ permissions:
 
 concurrency:
   group: merge-conflict-reconciliation
-  cancel-in-progress: false
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
 
 jobs:
   reconcile:

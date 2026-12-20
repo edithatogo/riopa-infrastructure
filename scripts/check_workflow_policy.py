@@ -107,10 +107,13 @@ def workflow_policy_errors(root: Path) -> list[str]:
             if not isinstance(raw_job, dict):
                 errors.append(f"{relative}: job {job_id!r} must be a mapping")
                 continue
+            errors.extend(_permission_errors(path=path, job_id=str(job_id), job=raw_job, root=root))
+            uses = raw_job.get("uses")
+            if isinstance(uses, str) and uses.strip():
+                continue
             timeout = raw_job.get("timeout-minutes")
             if not isinstance(timeout, int) or not 1 <= timeout <= 60:
                 errors.append(f"{relative}: job {job_id!r} needs a 1-60 minute timeout")
-            errors.extend(_permission_errors(path=path, job_id=str(job_id), job=raw_job, root=root))
             steps = raw_job.get("steps", [])
             if not isinstance(steps, list):
                 errors.append(f"{relative}: job {job_id!r} steps must be a list")
