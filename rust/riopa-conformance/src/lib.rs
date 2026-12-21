@@ -15,7 +15,7 @@ pub fn canonical_json(value: &serde_json::Value) -> Result<String, ValidationErr
 pub fn canonical_json_sha256(value: &serde_json::Value) -> Result<String, ValidationError> {
     let canonical = canonical_json(value)?;
     let digest = Sha256::digest(canonical.as_bytes());
-    Ok(format!("{digest:x}"))
+    Ok(digest.iter().map(|byte| format!("{byte:02x}")).collect())
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
