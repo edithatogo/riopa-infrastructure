@@ -54,7 +54,7 @@ def test_metadata_workflow_is_main_only_fixed_read_only_and_retains_failures() -
     }
     steps = job["steps"]
     assert steps[0]["with"]["persist-credentials"] is False
-    assert steps[1]["with"] == {"python-version": "3.14", "version": "0.11.16"}
+    assert steps[1]["with"] == {"python-version": "3.14", "version": "0.14.0"}
     assert all("env" not in step for step in steps)
     assert all(
         re.fullmatch(r"[^@]+@[0-9a-f]{40}", step["uses"]) for step in steps if "uses" in step
