@@ -18,6 +18,14 @@
       "groupName": "routine dependency updates"
     },
     {
+      "description": "Review the WP-007 Parquet writer and CRS metadata together before changing the evidence profile.",
+      "matchManagers": ["pep621"],
+      "matchPackageNames": ["pyarrow", "pyproj"],
+      "groupName": "WP-007 evidence profile",
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    },
+    {
       "description": "Keep runtime proposals within the qualified Python 3.14 series",
       "matchManagers": [
         "pep621"
