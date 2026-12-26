@@ -12,13 +12,16 @@ jobs:
         with: {fetch-depth: 0}
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: false}
-      - name: Locate WP007 files
+      - name: Compare WP007 evidence
         run: |
           set +e
           exec >> "$GITHUB_STEP_SUMMARY" 2>&1
           echo '```'
-          sed -n '1,90p' scripts/verify_wp007_slice.py
-          find . -iname '*wp007*' -o -iname '*.parquet' | grep -v .git | head -40
-          grep -Rn 'duckdb\|pyarrow' pyproject.toml | head
+          uv run --locked --all-extras --all-groups python scripts/verify_wp007_slice.py; echo verify:$?
+          find artifacts evidence/wp007-real-slice -type f | head -40
+          ls -l evidence/wp007-real-slice/materialized/ artifacts/wp007-verify/ 2>/dev/null
+          cat evidence/wp007-real-slice/materialized/wcc-zone-objectid-1.quality.json 2>/dev/null | head -c 2000; echo
+          uv run --locked --all-extras --all-groups python -c "import pyarrow.parquet as pq,pathlib,glob; [print(p,pq.ParquetFile(p).metadata.created_by,pq.ParquetFile(p).metadata.num_rows,pathlib.Path(p).stat().st_size) for p in glob.glob('evidence/wp007-real-slice/**/*.parquet',recursive=True)+glob.glob('artifacts/**/*.parquet',recursive=True)]"
+          grep -Rn 'write_table\|ParquetWriter' src/ | head -20
           echo '```'
           true
