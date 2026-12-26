@@ -12,13 +12,33 @@ jobs:
         with: {fetch-depth: 0}
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: false}
-      - name: Make WP007 deterministic
+      - name: Deterministic GeoParquet
         run: |
           set +e
           exec >> "$GITHUB_STEP_SUMMARY" 2>&1
           echo '```'
           git config user.name github-actions[bot]; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git fetch origin main; git merge origin/main --no-edit; echo merge:$?
-          sed -n '1,200p' scripts/verify_wp007_slice.py
+          python3 - <<'PY'
+          import pathlib
+          p=pathlib.Path('src/riopa_provenance/spatial.py'); t=p.read_text()
+          t=t.replace('version="2.6",', 'version="2.6",\n        store_schema=False,\n        write_statistics=False,')
+          p.write_text(t); print('patched', 'store_schema' in t)
+          PY
+          uv run --locked --all-extras --all-groups python - <<'PY'
+          import json,hashlib,pathlib,sys
+          sys.path.insert(0,'src')
+          from riopa_provenance.spatial import materialize_arcgis_capture_set
+          from riopa_provenance.canonical import sha256_json
+          root=pathlib.Path('evidence/wp007-real-slice'); man=json.load(open(root/'manifest.json')); src=man['source']; mat=man['materialized']
+          print(materialize_arcgis_capture_set(root/'capture-set', root/'materialized', capture_id=src['capture_id'], captured_at=src['captured_at'], endpoint=src['endpoint'], feature_count=src['feature_count'], capture_manifest_sha256=src['capture_manifest_sha256']))
+          for k in ['geoparquet','duckdb','quality_report']:
+           p=root/mat[k]['path']; mat[k]['sha256']=hashlib.sha256(p.read_bytes()).hexdigest(); print(k,p.stat().st_size,mat[k]['sha256'])
+          man['manifest_sha256']=sha256_json(man, omit=('manifest_sha256',))
+          (root/'manifest.json').write_text(json.dumps(man,indent=2,sort_keys=True)+'\n')
+          PY
+          uv run --locked --all-extras --all-groups python scripts/verify_wp007_slice.py; echo verify1:$?
+          uv run --locked --all-extras --all-groups python scripts/verify_wp007_slice.py; echo verify2:$?
+          git add src/riopa_provenance/spatial.py evidence/wp007-real-slice/ pyproject.toml uv.lock; git diff --cached --stat; git commit -m 'fix(evidence): deterministic WP007 GeoParquet and DuckDB pin' && git push origin HEAD:fix/duckdb-pin; echo push:$?
           echo '```'
           true
