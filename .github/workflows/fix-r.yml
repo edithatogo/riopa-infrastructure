@@ -12,14 +12,18 @@ jobs:
         with: {fetch-depth: 0}
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: false}
-      - name: Inspect WP007 drift
+      - name: Compare WP007 metadata
         run: |
           set +e
           exec >> "$GITHUB_STEP_SUMMARY" 2>&1
           echo '```'
-          sed -n '1,220p' scripts/verify_wp007_slice.py
-          find . -iname '*wp007*' | grep -v .git | head -60
-          grep -Rln 'duckdb' docs/ 2>/dev/null | head -20
-          uv run --locked --all-extras --all-groups python -c "import sys,duckdb,pyarrow; print(sys.version); print('duckdb',duckdb.__version__); print('pyarrow',pyarrow.__version__)"
+          cat data/processed/wp007-arcgis-nz-health-facilities.quality.json
+          grep -Rn 'write_table\|ParquetWriter\|created_by\|store_schema' src/riopa_provenance/spatial.py | head -30
+          uv run --locked --all-extras --all-groups python scripts/verify_wp007_slice.py
+          uv run --locked --all-extras --all-groups python -c "import pyarrow.parquet as pq,pathlib; [print(p, pq.ParquetFile(p).metadata.created_by, pq.ParquetFile(p).metadata.num_rows, pathlib.Path(p).stat().st_size, pq.read_schema(p).metadata) for p in ['data/processed/wp007-arcgis-nz-health-facilities.parquet','artifacts/wp007-verify/wp007-arcgis-nz-health-facilities.parquet']]"
+          ls -l data/processed/wp007* artifacts/wp007-verify/
+          cmp -l data/processed/wp007-arcgis-nz-health-facilities.parquet artifacts/wp007-verify/wp007-arcgis-nz-health-facilities.parquet | head -5; echo cmp:$?
+          git log --oneline --all -- data/processed/wp007-arcgis-nz-health-facilities.parquet | head -5
+          grep -n 'pyarrow\|duckdb' pyproject.toml
           echo '```'
           true
