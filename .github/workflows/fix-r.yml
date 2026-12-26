@@ -12,22 +12,16 @@ jobs:
         with: {fetch-depth: 0}
       - uses: astral-sh/setup-uv@v6
         with: {version: '0.11.26', enable-cache: false}
-      - name: Apply riopa fixes
+      - name: Pin DuckDB to preserved evidence version
         run: |
           set +e
           exec >> "$GITHUB_STEP_SUMMARY" 2>&1
           echo '```'
-          python3 - <<'PY'
-          import pathlib
-          p=pathlib.Path('pyproject.toml'); t=p.read_text()
-          t=t.replace('also_copy = ["src/riopa_provenance", "scripts", "examples", "schemas"]','also_copy = ["src/riopa_provenance", "scripts", "examples", "schemas", "docs"]')
-          p.write_text(t); print([l for l in t.splitlines() if 'also_copy' in l])
-          PY
-          grep -n -A30 'dependency-groups\|optional-dependencies' pyproject.toml | head -60
-          echo ---wp007-run---; uv run --locked --all-extras --all-groups python scripts/verify_wp007_slice.py 2>&1 | tail -80; echo exit:$?
-          git status --short; git diff --stat
+          grep -Rn -i 'duckdb' pyproject.toml uv.lock data/evidence docs 2>/dev/null | head -60
+          uv run --locked --all-extras --all-groups python -c "import duckdb,pyarrow,pyproj; print(duckdb.__version__,pyarrow.__version__,pyproj.__version__)"
+          ls data/evidence/ 2>/dev/null | head -30; grep -Rln 'wp007' data/evidence docs 2>/dev/null | head -20
+          for f in $(grep -Rln 'wp007' data/evidence docs 2>/dev/null | head -8); do echo ==$f; grep -i -m5 'duckdb\|version' "$f"; done
+          git log --oneline -15 -- uv.lock pyproject.toml
+          git log -p -3 -- uv.lock | grep -E '^[-+].*duckdb|^commit' | head -40
           echo '```'
-          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add pyproject.toml
-          git diff --cached --quiet || { git commit -m 'fix(ci): copy docs into mutation sandbox'; git push; }
           true
