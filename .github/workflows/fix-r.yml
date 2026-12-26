@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with: {fetch-depth: 0}
-      - uses: astral-sh/setup-uv@fac544c07dec837d6082f1db2e8d64a635a22c1f
+      - uses: astral-sh/setup-uv@v6
         with: {version: '0.11.26', enable-cache: false}
       - name: Apply riopa fixes
         run: |
