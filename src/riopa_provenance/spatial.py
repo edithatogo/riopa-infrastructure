@@ -531,6 +531,8 @@ def materialize_features(
         geoparquet_path,
         compression="zstd",
         version="2.6",
+        store_schema=False,
+        write_statistics=False,
         data_page_version="2.0",
         write_statistics=True,
         use_dictionary=True,
