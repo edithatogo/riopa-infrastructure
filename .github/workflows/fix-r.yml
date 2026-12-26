@@ -12,23 +12,14 @@ jobs:
         with: {fetch-depth: 0}
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: false}
-      - name: Diagnose WP007 determinism
+      - name: Inspect WP007 manifest and spatial
         run: |
           set +e
           exec >> "$GITHUB_STEP_SUMMARY" 2>&1
           echo '```'
+          git config user.name github-actions[bot]; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git fetch origin main; git merge origin/main --no-edit; echo merge:$?
-          grep -n 'write_table\|ParquetWriter\|duckdb.connect\|COPY\|created_at\|now()\|uuid' src/riopa_provenance/spatial.py | head -60
-          uv run --locked --all-extras --all-groups python - <<'PY'
-          import json,hashlib,pathlib,sys,shutil
-          sys.path.insert(0,'src')
-          from riopa_provenance.spatial import materialize_arcgis_capture_set
-          root=pathlib.Path('evidence/wp007-real-slice'); man=json.load(open(root/'manifest.json')); cap=man['capture']
-          for i in (1,2):
-           out=pathlib.Path(f'/tmp/wp{i}'); shutil.rmtree(out,ignore_errors=True)
-           print(materialize_arcgis_capture_set(root/'capture-set', out, capture_id=cap['capture_id'], captured_at=cap['captured_at'], endpoint=cap['endpoint'], feature_count=cap['feature_count'], capture_manifest_sha256=cap['capture_manifest_sha256']))
-           for p in sorted(out.rglob('*')):
-            if p.is_file(): print(i,p.name,p.stat().st_size,hashlib.sha256(p.read_bytes()).hexdigest())
-          PY
+          cat evidence/wp007-real-slice/manifest.json
+          sed -n '500,680p' src/riopa_provenance/spatial.py
           echo '```'
           true
