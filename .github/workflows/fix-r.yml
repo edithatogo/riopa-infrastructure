@@ -12,13 +12,13 @@ jobs:
         with: {fetch-depth: 0}
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: false}
-      - name: Diff WP007 metadata
+      - name: Diff WP007 rebuild
         run: |
           set +e
           exec >> "$GITHUB_STEP_SUMMARY" 2>&1
           echo '```'
-          grep -n 'def materialize_arcgis_capture_set' -A 60 src/riopa_provenance/spatial.py | head -80
-          uv run --locked --all-extras --all-groups python -c "import pyarrow,duckdb,sys; print(sys.version); print('pyarrow',pyarrow.__version__,'duckdb',duckdb.__version__)"
-          grep -n 'pyarrow' pyproject.toml uv.lock | head -20
+          sed -n '1,200p' scripts/verify_wp007_slice.py
+          grep -Rn 'materialize_arcgis_capture_set' src/ scripts/ tests/ | head -20
+          ls -R evidence/wp007-real-slice | head -40
           echo '```'
           true
