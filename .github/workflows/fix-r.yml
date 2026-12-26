@@ -12,14 +12,13 @@ jobs:
         with: {fetch-depth: 0}
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: false}
-      - name: Inspect WP007 manifest and spatial
+      - name: Make WP007 deterministic
         run: |
           set +e
           exec >> "$GITHUB_STEP_SUMMARY" 2>&1
           echo '```'
           git config user.name github-actions[bot]; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git fetch origin main; git merge origin/main --no-edit; echo merge:$?
-          cat evidence/wp007-real-slice/manifest.json
-          sed -n '500,680p' src/riopa_provenance/spatial.py
+          sed -n '1,200p' scripts/verify_wp007_slice.py
           echo '```'
           true
