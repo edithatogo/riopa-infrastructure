@@ -11,7 +11,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from math import asin, cos, exp, isfinite, radians, sin, sqrt
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 
 from .hashing import sha256_json
 
@@ -477,7 +477,7 @@ class AccessibilityResultCache:
         )
         if key not in self._values:
             self._values[key] = compute()
-        return self._values[key]  # type: ignore[return-value]
+        return cast(_Result, self._values[key])
 
     def clear(self) -> None:
         """Drop cached values after an explicit caller-controlled invalidation."""
