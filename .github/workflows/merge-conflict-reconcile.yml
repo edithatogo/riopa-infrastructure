@@ -5,7 +5,7 @@ on:
   push:
     branches: ["main"]
   workflow_run: # zizmor: ignore[dangerous-triggers] Wakeup only; no triggering-run artifacts, code or success-based authority.
-    workflows: ["Preserve bounded council archives", "Offline AI security"]
+    workflows: ["Preserve bounded council archives", "Continuous integration"]
     types: [completed]
   workflow_dispatch:
   schedule:

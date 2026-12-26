@@ -26,6 +26,18 @@
         "requires-python"
       ],
       "allowedVersions": ">=3.14,<3.15"
+    },
+    {
+      "description": "Qualify changes to the WP-007 byte-producing dependencies separately",
+      "matchManagers": [
+        "pep621"
+      ],
+      "matchPackageNames": [
+        "pyarrow",
+        "pyproj"
+      ],
+      "groupName": "WP-007 GeoParquet reproducibility",
+      "automerge": false
     }
   ],
   "lockFileMaintenance": {
