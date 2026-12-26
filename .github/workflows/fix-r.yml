@@ -1,0 +1,26 @@
+name: Fix R
+on:
+  push: {branches: [fix/actions-main]}
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with: {fetch-depth: 0}
+      - name: Diagnose riopa failures
+        run: |
+          set +e
+          exec >> "$GITHUB_STEP_SUMMARY" 2>&1
+          echo '```'
+          git log --oneline -10
+          echo ---offline-workflow---; cat .github/workflows/offline-ai-security.yml
+          echo ---mutation---; grep -Rn -A20 -i 'mutmut\|mutation' pyproject.toml setup.cfg .github/workflows/*mutation* Makefile justfile 2>/dev/null | head -160
+          echo ---preserve---; ls .github/workflows/ | grep -i preserv; grep -Rln 'huggingface\|HF_TOKEN\|preserve.*archive' .github/workflows scripts src 2>/dev/null | head -20
+          for f in $(grep -Rln 'huggingface\|HF_TOKEN' .github/workflows scripts 2>/dev/null | head -6); do echo ==$f; head -120 "$f"; done
+          echo ---geoparquet---; grep -Rln 'GeoParquet\|geoparquet' tests scripts src 2>/dev/null | head -20; grep -Rn 'clean.*rebuild\|preserved evidence\|rebuild.*differ' tests scripts 2>/dev/null | head -20
+          echo ---quality-gate---; grep -Rn 'cancel-in-progress\|pipefail' scripts tests .github/workflows/quality* 2>/dev/null | head -40
+          echo '```'
+          true
