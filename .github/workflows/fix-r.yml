@@ -20,12 +20,11 @@ jobs:
           python3 - <<'PY'
           import pathlib
           p=pathlib.Path('pyproject.toml'); t=p.read_text()
-          t=t.replace('also_copy = ["README.md", "pyproject.toml", "uv.lock", "data/evidence"]','also_copy = ["README.md", "pyproject.toml", "uv.lock", "data/evidence", "docs"]')
+          t=t.replace('also_copy = ["src/riopa_provenance", "scripts", "examples", "schemas"]','also_copy = ["src/riopa_provenance", "scripts", "examples", "schemas", "docs"]')
           p.write_text(t); print([l for l in t.splitlines() if 'also_copy' in l])
           PY
-          echo ---wp007-files---; find . -iname '*wp007*' -not -path './.git/*'; grep -Rln 'wp007_geoparquet\|WP007' tests scripts src docs 2>/dev/null | head -20
-          F=$(find . -iname '*wp007*.py' -not -path './.git/*' | head -1); echo script=$F; sed -n '1,200p' "$F"
-          echo ---wp007-run---; uv run --locked python "$F" 2>&1 | tail -80; echo exit:$?
+          grep -n -A30 'dependency-groups\|optional-dependencies' pyproject.toml | head -60
+          echo ---wp007-run---; uv run --locked --all-extras --all-groups python scripts/verify_wp007_slice.py 2>&1 | tail -80; echo exit:$?
           git status --short; git diff --stat
           echo '```'
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
