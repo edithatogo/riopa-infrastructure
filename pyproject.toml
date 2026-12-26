@@ -33,7 +33,7 @@ spatial = [
   # WP-007's preserved Parquet bytes include this writer version and the CRS
   # metadata produced by pyproj. Upgrade the evidence profile separately.
   "pyarrow==23.0.1",
-  "pyproj==3.8.0",
+  "pyproj==3.7.2",
   "shapely>=2.0,<3",
 ]
 dev = [
