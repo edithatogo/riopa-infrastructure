@@ -3,6 +3,12 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+concurrency:
+  group: offline-ai-security-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash --noprofile --norc -eo pipefail {0}
 permissions:
   contents: read
 jobs:
