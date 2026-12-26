@@ -12,13 +12,27 @@ jobs:
         with: {fetch-depth: 0}
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: false}
-      - name: Diff WP007 rebuild
+      - name: Regenerate WP007 evidence
         run: |
           set +e
           exec >> "$GITHUB_STEP_SUMMARY" 2>&1
           echo '```'
-          sed -n '1,200p' scripts/verify_wp007_slice.py
-          grep -Rn 'materialize_arcgis_capture_set' src/ scripts/ tests/ | head -20
-          ls -R evidence/wp007-real-slice | head -40
+          git config user.name github-actions[bot]; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git fetch origin main; git merge origin/main --no-edit; echo merge:$?
+          uv run --locked --all-extras --all-groups python - <<'PY'
+          import json,hashlib,pathlib,sys
+          sys.path.insert(0,'src')
+          from riopa_provenance.spatial import materialize_arcgis_capture_set
+          from riopa_provenance.canonical import sha256_json
+          root=pathlib.Path('evidence/wp007-real-slice'); man=json.load(open(root/'manifest.json')); cap=man['capture']; mat=man['materialized']
+          print(materialize_arcgis_capture_set(root/'capture-set', root/'materialized', capture_id=cap['capture_id'], captured_at=cap['captured_at'], endpoint=cap['endpoint'], feature_count=cap['feature_count'], capture_manifest_sha256=cap['capture_manifest_sha256']))
+          for k in ['geoparquet','duckdb','quality_report']:
+           p=root/mat[k]['path']; mat[k]['sha256']=hashlib.sha256(p.read_bytes()).hexdigest(); print(k,p.stat().st_size,mat[k]['sha256'])
+          man['manifest_sha256']=sha256_json(man, omit=('manifest_sha256',))
+          (root/'manifest.json').write_text(json.dumps(man,indent=2,sort_keys=True)+'\n')
+          print('manifest',man['manifest_sha256'])
+          PY
+          uv run --locked --all-extras --all-groups python scripts/verify_wp007_slice.py; echo verify:$?
+          git status --short; git diff --stat
           echo '```'
           true
