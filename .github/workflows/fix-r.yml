@@ -12,27 +12,23 @@ jobs:
         with: {fetch-depth: 0}
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: false}
-      - name: Regenerate WP007 evidence
+      - name: Diagnose WP007 determinism
         run: |
           set +e
           exec >> "$GITHUB_STEP_SUMMARY" 2>&1
           echo '```'
-          git config user.name github-actions[bot]; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git fetch origin main; git merge origin/main --no-edit; echo merge:$?
+          grep -n 'write_table\|ParquetWriter\|duckdb.connect\|COPY\|created_at\|now()\|uuid' src/riopa_provenance/spatial.py | head -60
           uv run --locked --all-extras --all-groups python - <<'PY'
-          import json,hashlib,pathlib,sys
+          import json,hashlib,pathlib,sys,shutil
           sys.path.insert(0,'src')
           from riopa_provenance.spatial import materialize_arcgis_capture_set
-          from riopa_provenance.canonical import sha256_json
-          root=pathlib.Path('evidence/wp007-real-slice'); man=json.load(open(root/'manifest.json')); cap=man['capture']; mat=man['materialized']
-          print(materialize_arcgis_capture_set(root/'capture-set', root/'materialized', capture_id=cap['capture_id'], captured_at=cap['captured_at'], endpoint=cap['endpoint'], feature_count=cap['feature_count'], capture_manifest_sha256=cap['capture_manifest_sha256']))
-          for k in ['geoparquet','duckdb','quality_report']:
-           p=root/mat[k]['path']; mat[k]['sha256']=hashlib.sha256(p.read_bytes()).hexdigest(); print(k,p.stat().st_size,mat[k]['sha256'])
-          man['manifest_sha256']=sha256_json(man, omit=('manifest_sha256',))
-          (root/'manifest.json').write_text(json.dumps(man,indent=2,sort_keys=True)+'\n')
-          print('manifest',man['manifest_sha256'])
+          root=pathlib.Path('evidence/wp007-real-slice'); man=json.load(open(root/'manifest.json')); cap=man['capture']
+          for i in (1,2):
+           out=pathlib.Path(f'/tmp/wp{i}'); shutil.rmtree(out,ignore_errors=True)
+           print(materialize_arcgis_capture_set(root/'capture-set', out, capture_id=cap['capture_id'], captured_at=cap['captured_at'], endpoint=cap['endpoint'], feature_count=cap['feature_count'], capture_manifest_sha256=cap['capture_manifest_sha256']))
+           for p in sorted(out.rglob('*')):
+            if p.is_file(): print(i,p.name,p.stat().st_size,hashlib.sha256(p.read_bytes()).hexdigest())
           PY
-          uv run --locked --all-extras --all-groups python scripts/verify_wp007_slice.py; echo verify:$?
-          git status --short; git diff --stat
           echo '```'
           true
