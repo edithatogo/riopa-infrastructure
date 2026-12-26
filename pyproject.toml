@@ -29,7 +29,7 @@ archive = [
 ]
 spatial = [
   "httpx>=0.28,<1",
-  "duckdb>=1.3,<3",
+  "duckdb==1.5.4",
   # WP-007's preserved Parquet bytes include this writer version and the CRS
   # metadata produced by pyproj. Upgrade the evidence profile separately.
   "pyarrow==23.0.1",
