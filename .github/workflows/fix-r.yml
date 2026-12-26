@@ -6,21 +6,29 @@ permissions:
 jobs:
   fix:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with: {fetch-depth: 0}
-      - name: Diagnose riopa failures
+      - uses: astral-sh/setup-uv@fac544c07dec837d6082f1db2e8d64a635a22c1f
+        with: {version: '0.11.26', enable-cache: false}
+      - name: Apply riopa fixes
         run: |
           set +e
           exec >> "$GITHUB_STEP_SUMMARY" 2>&1
           echo '```'
-          git log --oneline -10
-          echo ---offline-workflow---; cat .github/workflows/offline-ai-security.yml
-          echo ---mutation---; grep -Rn -A20 -i 'mutmut\|mutation' pyproject.toml setup.cfg .github/workflows/*mutation* Makefile justfile 2>/dev/null | head -160
-          echo ---preserve---; ls .github/workflows/ | grep -i preserv; grep -Rln 'huggingface\|HF_TOKEN\|preserve.*archive' .github/workflows scripts src 2>/dev/null | head -20
-          for f in $(grep -Rln 'huggingface\|HF_TOKEN' .github/workflows scripts 2>/dev/null | head -6); do echo ==$f; head -120 "$f"; done
-          echo ---geoparquet---; grep -Rln 'GeoParquet\|geoparquet' tests scripts src 2>/dev/null | head -20; grep -Rn 'clean.*rebuild\|preserved evidence\|rebuild.*differ' tests scripts 2>/dev/null | head -20
-          echo ---quality-gate---; grep -Rn 'cancel-in-progress\|pipefail' scripts tests .github/workflows/quality* 2>/dev/null | head -40
+          python3 - <<'PY'
+          import pathlib
+          p=pathlib.Path('pyproject.toml'); t=p.read_text()
+          t=t.replace('also_copy = ["pyproject.toml", "uv.lock"]','also_copy = ["pyproject.toml", "uv.lock", "docs"]')
+          p.write_text(t); print([l for l in t.splitlines() if 'also_copy' in l])
+          PY
+          echo ---wp007-script---; sed -n '1,220p' scripts/verify_wp007_geoparquet.py
+          echo ---wp007-run---; uv run --locked --no-sync python scripts/verify_wp007_geoparquet.py 2>&1 | tail -60; echo exit:$?
+          uv run --locked python scripts/verify_wp007_geoparquet.py 2>&1 | tail -60; echo exit:$?
+          git status --short; git diff --stat
           echo '```'
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add pyproject.toml
+          git diff --cached --quiet || { git commit -m 'fix(ci): copy docs into mutation sandbox'; git push; }
           true
