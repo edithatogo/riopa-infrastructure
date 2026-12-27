@@ -13,6 +13,7 @@
   "null_geometry_count": 0,
   "invalid_geometry_count_before_repair": 0,
   "repaired_geometry_count": 0,
+  "geometry_repair_enabled": true,
   "duplicate_feature_id_count": 0,
   "geometry_types": [
     "Polygon"
@@ -26,13 +27,13 @@
   "crs": "EPSG:2193",
   "geoparquet": {
     "path": "wcc-zone-objectid-1.parquet",
-    "sha256": "eaa2c0cab0e76afeb28e808f7b451df32c646462f6dfb31dd35e728c035fab48",
-    "size_bytes": 18963,
+    "sha256": "4cc703977715633388f5ee56a31eaca9f59bc0f7ca96353b5a06986e068f4647",
+    "size_bytes": 3818,
     "profile": "GeoParquet 1.1.0"
   },
   "duckdb": {
     "path": "wcc-zone-objectid-1.duckdb",
-    "sha256": "b892592af88844cc28307dbd4319cf4cfc0bf9c461fe10059de71773cde7c9c2",
+    "sha256": "ebfdd4b755b26fff7d84c56b2ed9d419f46ec402fe9c7590596c5423f61ae7b1",
     "size_bytes": 1323008,
     "reproducibility_class": "deterministic-semantics"
   }
