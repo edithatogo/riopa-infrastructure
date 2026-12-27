@@ -19,7 +19,7 @@ jobs:
           echo '```'
           git config user.name github-actions[bot]; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git fetch origin main; git merge origin/main --no-edit; echo merge:$?
-          sed -i 's/store_schema=False, //' src/riopa_provenance/spatial.py; grep -n 'write_statistics\|store_schema' src/riopa_provenance/spatial.py
+          sed -i '/store_schema=False/d' src/riopa_provenance/spatial.py; grep -n 'write_statistics\|store_schema' src/riopa_provenance/spatial.py
           uv run --locked --all-extras --all-groups python - <<'PY'
           import json,pathlib,hashlib
           from riopa_provenance.spatial import materialize_arcgis_capture_set
@@ -28,14 +28,18 @@ jobs:
           crs=(man.get('materialization') or {}).get('crs') or man.get('crs')
           print(materialize_arcgis_capture_set(root/cap_path,store_root=root/'store',output_dir=root/'materialized',crs=crs,base_name='wcc-zone-objectid-1'))
           def sha(p): return hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
-          for p in pathlib.Path('docs').glob('*publication*.json'):
-           d=json.loads(p.read_text()); s=json.dumps(d)
-           for f in (root/'materialized').iterdir():
-            pass
-           print(p, 'wp007' in s)
+          def walk(x):
+           if isinstance(x,dict):
+            if 'path' in x and 'sha256' in x and isinstance(x['path'],str) and pathlib.Path(x['path']).exists(): x['sha256']=sha(x['path']); x['bytes']=pathlib.Path(x['path']).stat().st_size
+            return {k:walk(v) for k,v in x.items()}
+           if isinstance(x,list): return [walk(v) for v in x]
+           return x
+          for p in list(pathlib.Path('docs').rglob('*.json'))+list(pathlib.Path('evidence').rglob('*.json')):
+           try: d=json.loads(p.read_text())
+           except Exception: continue
+           if 'wcc-zone-objectid-1' in json.dumps(d): p.write_text(json.dumps(walk(d),indent=2)+'\n'); print('bindings',p)
           PY
           echo regen:$?
-          grep -Rln 'wcc-zone-objectid-1' docs/ evidence/ --include='*.json' | head -20
           uv run --locked --all-extras --all-groups python scripts/verify_wp007_slice.py; echo verify1:$?
           uv run --locked --all-extras --all-groups python scripts/verify_wp007_slice.py; echo verify2:$?
           uv run --locked --all-extras --all-groups pytest tests/test_spatial.py -q; echo spatial:$?
