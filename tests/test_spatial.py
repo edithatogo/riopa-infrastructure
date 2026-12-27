@@ -17,6 +17,11 @@ from riopa_provenance.spatial import (
     materialize_features,
     materialize_geojson,
 )
+from scripts.verify_wp007_slice import verify as verify_wp007_slice
+
+
+def test_spatial_dependencies_reproduce_the_preserved_wp007_slice() -> None:
+    verify_wp007_slice(Path(__file__).resolve().parents[1] / "evidence" / "wp007-real-slice")
 
 
 def test_arcgis_geometry_supports_common_forms() -> None:
