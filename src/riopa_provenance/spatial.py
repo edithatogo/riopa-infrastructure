@@ -534,7 +534,6 @@ def materialize_features(
         store_schema=False,
         write_statistics=False,
         data_page_version="2.0",
-        write_statistics=True,
         use_dictionary=True,
         row_group_size=65_536,
     )
