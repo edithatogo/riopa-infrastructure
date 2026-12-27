@@ -19,14 +19,13 @@ jobs:
           echo '```'
           git config user.name github-actions[bot]; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git fetch origin main; git merge origin/main --no-edit; echo merge:$?
-          grep -n 'write_statistics\|store_schema' src/riopa_provenance/spatial.py; sed -n '80,175p' scripts/verify_wp007_slice.py
           uv run --locked --all-extras --all-groups python - <<'PY'
           import json,pathlib
           from riopa_provenance.spatial import materialize_arcgis_capture_set
-          root=pathlib.Path('evidence/wp007-real-slice'); man=json.loads((root/'manifest.json').read_text()); print('mat',json.dumps(man.get('materialization'))[:2500])
-          cap_path=[s['capture_set'] for s in man['sources'] if 'capture_set' in s][0]; cap=json.loads((root/cap_path).read_text()); print('capkeys',list(cap.keys()))
+          root=pathlib.Path('evidence/wp007-real-slice'); man=json.loads((root/'manifest.json').read_text())
+          cap_path=[s['capture_set'] for s in man['sources'] if 'capture_set' in s][0]; print('cap_path',cap_path)
           crs=(man.get('materialization') or {}).get('crs') or man.get('crs'); print('crs',crs)
-          r=materialize_arcgis_capture_set(cap,store_root=root/'store',output_dir=root/'materialized',crs=crs,base_name='wcc-zone-objectid-1'); print('result',r)
+          r=materialize_arcgis_capture_set(root/cap_path,store_root=root/'store',output_dir=root/'materialized',crs=crs,base_name='wcc-zone-objectid-1'); print('result',r)
           PY
           echo regen:$?; git status --short; git diff --stat
           uv run --locked --all-extras --all-groups python scripts/verify_wp007_slice.py; echo verify1:$?
