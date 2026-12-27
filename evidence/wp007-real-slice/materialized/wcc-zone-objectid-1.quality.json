@@ -27,13 +27,13 @@
   "crs": "EPSG:2193",
   "geoparquet": {
     "path": "wcc-zone-objectid-1.parquet",
-    "sha256": "4cc703977715633388f5ee56a31eaca9f59bc0f7ca96353b5a06986e068f4647",
-    "size_bytes": 3818,
+    "sha256": "b1d9d762d9c1121a5c8973a27968f7bd4201e1043cbc11b688b346548ea7333f",
+    "size_bytes": 10473,
     "profile": "GeoParquet 1.1.0"
   },
   "duckdb": {
     "path": "wcc-zone-objectid-1.duckdb",
-    "sha256": "ebfdd4b755b26fff7d84c56b2ed9d419f46ec402fe9c7590596c5423f61ae7b1",
+    "sha256": "2b43970dc63acd253d0f0158057d4b6219bacccc18ee7fa01c389015e8243d0f",
     "size_bytes": 1323008,
     "reproducibility_class": "deterministic-semantics"
   }
