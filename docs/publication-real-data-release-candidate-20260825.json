@@ -12,9 +12,21 @@
     "publication_status": "not-attempted"
   },
   "artifacts": [
-    {"path": "evidence/wp007-real-slice/materialized/wcc-zone-objectid-1.duckdb", "sha256": "b892592af88844cc28307dbd4319cf4cfc0bf9c461fe10059de71773cde7c9c2"},
-    {"path": "evidence/wp007-real-slice/materialized/wcc-zone-objectid-1.parquet", "sha256": "eaa2c0cab0e76afeb28e808f7b451df32c646462f6dfb31dd35e728c035fab48"},
-    {"path": "evidence/wp007-real-slice/materialized/wcc-zone-objectid-1.quality.json", "sha256": "7f5c4f28284ff02c4f42a9c22fb0e21563efc2133c4e7ca0512994ce311e4566"}
+    {
+      "path": "evidence/wp007-real-slice/materialized/wcc-zone-objectid-1.duckdb",
+      "sha256": "2b43970dc63acd253d0f0158057d4b6219bacccc18ee7fa01c389015e8243d0f",
+      "bytes": 1323008
+    },
+    {
+      "path": "evidence/wp007-real-slice/materialized/wcc-zone-objectid-1.parquet",
+      "sha256": "b1d9d762d9c1121a5c8973a27968f7bd4201e1043cbc11b688b346548ea7333f",
+      "bytes": 10473
+    },
+    {
+      "path": "evidence/wp007-real-slice/materialized/wcc-zone-objectid-1.quality.json",
+      "sha256": "eea86e94e26407b7650e8a901332d40ccb955e12f8f364ece3bec54c7e203866",
+      "bytes": 1285
+    }
   ],
   "reproduction": {
     "operator": "owner-authorized agent",
@@ -24,6 +36,16 @@
     "external_participant_evidence": false
   },
   "promotion_allowed": false,
-  "open_gates": ["clean-room or external reproduction", "protected artifact attestation", "preservation deposit and anonymous restore", "elapsed beta/RC qualification", "accountable release-authority decision"],
-  "non_claims": ["The council slice is one deliberately selected feature and is not coverage evidence.", "This candidate is not a publication, DOI, preservation receipt or stable release.", "Owner-authorized agent reproduction cannot substitute for factual external participant evidence."]
+  "open_gates": [
+    "clean-room or external reproduction",
+    "protected artifact attestation",
+    "preservation deposit and anonymous restore",
+    "elapsed beta/RC qualification",
+    "accountable release-authority decision"
+  ],
+  "non_claims": [
+    "The council slice is one deliberately selected feature and is not coverage evidence.",
+    "This candidate is not a publication, DOI, preservation receipt or stable release.",
+    "Owner-authorized agent reproduction cannot substitute for factual external participant evidence."
+  ]
 }
