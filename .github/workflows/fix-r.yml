@@ -20,28 +20,19 @@ jobs:
           git config user.name github-actions[bot]; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git fetch origin main; git merge origin/main --no-edit; echo merge:$?
           python3 - <<'PY'
-          import pathlib
-          p=pathlib.Path('src/riopa_provenance/spatial.py'); s=p.read_text()
-          s=s.replace('write_statistics=False, ','')
-          s=s.replace('write_statistics=True','write_statistics=False')
+          import pathlib,re
+          p=pathlib.Path('src/riopa_provenance/spatial.py'); lines=p.read_text().splitlines(True); out=[]; seen=False
+          for l in lines:
+           if 'write_statistics=False' in l:
+            if seen: continue
+            seen=True
+           out.append(l)
+          s=''.join(out); s=s.replace('write_statistics=True','write_statistics=False')
           if 'store_schema=False' not in s: s=s.replace('version="2.6",','version="2.6", store_schema=False,')
-          p.write_text(s); print([l for l in s.splitlines() if 'write_statistics' in l or 'store_schema' in l])
+          p.write_text(s); print([l.strip() for l in s.splitlines() if 'write_statistics' in l or 'store_schema' in l])
           PY
-          grep -Rn 'materialize_arcgis_capture_set\|manifest' scripts/verify_wp007_slice.py | head -40
-          ls -R evidence/wp007-real-slice | head -60
-          uv run --locked --all-extras --all-groups python - <<'PY'
-          import json,pathlib,hashlib,inspect
-          from riopa_provenance import spatial
-          print(inspect.signature(spatial.materialize_arcgis_capture_set))
-          mans=[]
-          for f in pathlib.Path('evidence/wp007-real-slice').rglob('*.json'):
-           try:
-            d=json.loads(f.read_text())
-           except Exception: continue
-           if isinstance(d,dict) and 'manifest_sha256' in d: mans.append((f,d))
-          print('manifests',[str(f) for f,_ in mans])
-          for mf,man in mans:
-           print(mf, json.dumps(man)[:2000])
-          PY
+          sed -n '1,170p' scripts/verify_wp007_slice.py
+          cat evidence/wp007-real-slice/manifest.json
+          uv run --locked --all-extras --all-groups python -c "import inspect;from riopa_provenance import spatial;print(inspect.signature(spatial.materialize_arcgis_capture_set));print(inspect.getsource(spatial.materialize_arcgis_capture_set)[:4000])"
           echo '```'
           true
