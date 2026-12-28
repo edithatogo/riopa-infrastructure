@@ -13,6 +13,20 @@ roadmap-status:
 issues:
 	uv run riopa roadmap generate-issues --root .
 
+# Check a local proposal against the same reviewed standard as other adopters.
+.PHONY: maintenance-check
+maintenance-check: export UV_OFFLINE := 1
+maintenance-check: export UV_LOCKED := 1
+maintenance-check: export CARGO_NET_OFFLINE := true
+maintenance-check:
+	@git symbolic-ref --short HEAD | grep -vx main
+	@test "$$(git -C "$${REPOSITORY_STANDARDS:?Set REPOSITORY_STANDARDS to the pinned checkout}" rev-parse HEAD)" = 06cbb4d763719f0ef00ea22b519c9f496482b8de
+	git -C "$$REPOSITORY_STANDARDS" diff --quiet HEAD -- scripts/local_agent_maintenance.py
+	git diff --check HEAD
+	uv run python -I -B "$$REPOSITORY_STANDARDS/scripts/local_agent_maintenance.py" check-diff --repo-dir .
+	uv run python scripts/check_workflow_policy.py --root .
+	$(MAKE) validate test
+
 # Unit and integration tests.
 test:
 	uv run pytest

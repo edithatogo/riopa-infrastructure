@@ -39,6 +39,13 @@ Do not stop after analysing, bootstrapping, or writing a plan. Make the safest u
 - Before each commit: inspect the staged diff, run focused tests, scan for credentials and confirm generated/bulk data are excluded.
 - Before ending: wait for commands to complete, commit intended changes, and leave the worktree clean unless an unavoidable blocker is documented.
 
+## Local maintenance changes
+
+Follow the [local proposal process](CONTRIBUTING.md#local-maintenance-proposals)
+for issue-linked maintenance. Run `make maintenance-check` before committing.
+Keep hosted maintenance read-only. Only the integrator may submit a reviewed
+patch through the ordinary PR process.
+
 ## Related repositories
 
 - Discover clones by normalised remote URL using `scripts/discover_workspace_repositories.py`; never infer identity from a folder name alone.
