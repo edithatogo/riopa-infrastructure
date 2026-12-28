@@ -1,13 +1,32 @@
 from pathlib import Path
 
+import yaml
+
 from scripts.check_tracked_secrets import secret_findings
 from scripts.check_workflow_lint import workflow_lint_errors
+from scripts.check_workflow_policy import workflow_policy_errors
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_repository_workflows_satisfy_portable_lint_contract() -> None:
     assert workflow_lint_errors(ROOT) == []
+
+
+def test_repository_workflows_satisfy_the_quality_harness_policy() -> None:
+    assert workflow_policy_errors(ROOT) == []
+
+
+def test_conflict_observer_wakes_on_pull_request_ci_completion() -> None:
+    workflows = ROOT / ".github" / "workflows"
+    ci = yaml.load((workflows / "validate.yml").read_text(), Loader=yaml.BaseLoader)
+    observer = yaml.load(
+        (workflows / "merge-conflict-reconcile.yml").read_text(), Loader=yaml.BaseLoader
+    )
+    assert ci["on"]["pull_request"] == ""
+    assert ci["name"] in observer["on"]["workflow_run"]["workflows"]
+    assert observer["on"]["workflow_run"]["types"] == ["completed"]
+    assert observer["permissions"] == {"contents": "read", "pull-requests": "read"}
 
 
 def test_repository_has_no_high_confidence_tracked_credentials() -> None:
@@ -40,8 +59,6 @@ def test_workflow_lint_allows_reusable_workflow_caller_job(tmp_path: Path) -> No
 def test_workflow_policy_allows_reusable_workflow_caller_job_without_timeout(
     tmp_path: Path,
 ) -> None:
-    from scripts.check_workflow_policy import workflow_policy_errors
-
     workflow = tmp_path / ".github" / "workflows"
     workflow.mkdir(parents=True)
     (workflow / "caller.yml").write_text(

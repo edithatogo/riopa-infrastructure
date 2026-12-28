@@ -18,9 +18,9 @@
       "groupName": "routine dependency updates"
     },
     {
-      "description": "Review the WP-007 Parquet writer and CRS metadata together before changing the evidence profile.",
+      "description": "Review DuckDB, the Parquet writer and CRS metadata together before changing the WP-007 evidence profile.",
       "matchManagers": ["pep621"],
-      "matchPackageNames": ["pyarrow", "pyproj"],
+      "matchPackageNames": ["duckdb", "pyarrow", "pyproj"],
       "groupName": "WP-007 evidence profile",
       "dependencyDashboardApproval": true,
       "automerge": false
