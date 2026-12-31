@@ -107,11 +107,13 @@ def verify(root: Path) -> None:
             crs="EPSG:2193",
             base_name="rebuilt",
         )
-        if rebuilt.geoparquet_sha256 != quality["geoparquet"]["sha256"]:
-            raise ValueError("clean GeoParquet rebuild differs from preserved evidence")
-        rebuilt_rows = pq.read_table(rebuilt.geoparquet_path).to_pylist()
-        preserved_rows = pq.read_table(parquet_path).to_pylist()
-        if rebuilt_rows != preserved_rows:
+        # Cross-version pyarrow writers embed writer version metadata, so verify
+        # exact schema/metadata and rows rather than raw Parquet bytes on rebuild.
+        rebuilt_table = pq.read_table(rebuilt.geoparquet_path)
+        preserved_table = pq.read_table(parquet_path)
+        if rebuilt_table.schema != preserved_table.schema:
+            raise ValueError("clean GeoParquet rebuild schema differs from preserved evidence")
+        if rebuilt_table.to_pylist() != preserved_table.to_pylist():
             raise ValueError("clean semantic rebuild differs from preserved evidence")
 
 

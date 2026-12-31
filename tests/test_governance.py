@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
+
 import pytest
 
 from riopa_provenance.governance import (
@@ -24,7 +26,7 @@ def decision(**overrides: object) -> dict[str, object]:
         "review": {
             "role": "governance analyst",
             "reviewed_at": "2026-07-29T00:00:00Z",
-            "expires_at": "2026-12-31T00:00:00Z",
+            "expires_at": (datetime.now(UTC) + timedelta(days=365)).strftime("%Y-%m-%dT00:00:00Z"),
             "conflict_of_interest": False,
         },
         "evidence": ["urn:riopa:evidence:test"],
