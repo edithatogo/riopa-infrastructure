@@ -41,12 +41,12 @@ dev = [
   "build>=1.2,<2",
   "cyclonedx-bom>=6,<10",
   "hypothesis>=6.130,<7",
-  "mypy>=1.15,<3",
   "pip-audit>=2.9,<3",
   "pre-commit>=4,<5",
   "pytest>=9.0.3,<10",
   "pytest-cov>=6,<8",
-  "ruff>=0.11,<1",
+  "ruff>=0.17.8,<0.18",
+  "ty>=1.5.0,<2",
   "twine>=7,<8",
   "types-PyYAML>=6.0.12,<7",
 ]
@@ -81,17 +81,12 @@ target-version = "py314"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
-[tool.mypy]
-python_version = "3.14"
-strict = true
-ignore_missing_imports = true
-warn_unused_ignores = true
-show_error_codes = true
-exclude = ["dist", "build"]
+[tool.ty.environment]
+python-version = "3.14"
+python-platform = "linux"
 
-[[tool.mypy.overrides]]
-module = ["riopa_provenance.capture"]
-disable_error_code = ["misc"]
+[tool.ty.src]
+include = ["src/riopa_provenance"]
 
 [tool.bandit]
 exclude_dirs = ["tests", "dist", "build"]
