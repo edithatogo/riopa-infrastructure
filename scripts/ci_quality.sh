@@ -4,7 +4,7 @@ uv run ruff check .
 # Historical release evidence is digest-bound and intentionally retains the
 # formatter version used when that release was attested.
 uv run ruff format --check . --exclude conductor/release-evidence/artifacts
-uv run mypy src/riopa_provenance
+uv run ty check --ignore import-not-found src/riopa_provenance
 uv run bandit -q -c pyproject.toml -r src/riopa_provenance
 uv run python scripts/check_action_pins.py --root .
 uv run python scripts/check_workflow_lint.py --root .
